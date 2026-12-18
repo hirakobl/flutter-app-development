@@ -1,6 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_app/main.dart';
+import 'package:my_app/calculation_storage.dart';
+
+class _MemoryStorage implements CalculationStorage {
+  final _entries = <Calculation>[];
+
+  @override
+  Future<void> save(Calculation calculation) async => _entries.add(calculation);
+
+  @override
+  Future<List<Calculation>> history() async => _entries.reversed.toList();
+
+  @override
+  Future<void> rememberInputs(Calculation calculation) async {}
+
+  @override
+  Future<List<String>?> lastInputs() async => null;
+}
 
 Future<void> _fillInput(
   WidgetTester tester, {
@@ -26,7 +43,7 @@ void main() {
   testWidgets('Validates the fields and consent before calculating', (
     tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(storage: _MemoryStorage()));
     expect(find.text(studentName), findsOneWidget);
 
     await _submit(tester);
@@ -55,7 +72,7 @@ void main() {
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(storage: _MemoryStorage()));
 
     await _fillInput(tester, initialSpeed: '5', finalSpeed: '17', time: '3');
     final consent = find.byType(CheckboxListTile);
@@ -79,10 +96,16 @@ void main() {
     expect(find.text('17'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(tester.widget<CheckboxListTile>(consent).value, isTrue);
+
+    await tester.tap(find.byTooltip('История расчётов'));
+    await tester.pumpAndSettle();
+    expect(find.text('История расчётов'), findsOneWidget);
+    expect(find.text('4 м/с²'), findsOneWidget);
+    expect(find.textContaining('Конечная скорость: 17 м/с'), findsOneWidget);
   });
 
   testWidgets('Accepts signed speeds and a decimal comma', (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(storage: _MemoryStorage()));
     await _fillInput(
       tester,
       initialSpeed: '2,5',

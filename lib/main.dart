@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'acceleration_cubit.dart';
+import 'calculation_storage.dart';
+import 'history_page.dart';
+import 'number_format.dart';
 
 const studentName = 'Шагдаров Галсан Батоевич';
 const _studentTitle = FittedBox(
@@ -14,7 +17,9 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.storage});
+
+  final CalculationStorage? storage;
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +41,13 @@ class MyApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
-      home: BlocProvider(
-        create: (_) => AccelerationCubit(),
-        child: const CalculatorPage(),
+      home: RepositoryProvider<CalculationStorage>(
+        create: (_) => storage ?? LocalCalculationStorage(),
+        child: BlocProvider(
+          create: (context) =>
+              AccelerationCubit(context.read<CalculationStorage>()),
+          child: const CalculatorPage(),
+        ),
       ),
     );
   }
@@ -57,6 +66,42 @@ class _CalculatorPageState extends State<CalculatorPage> {
   final _initialSpeed = TextEditingController();
   final _finalSpeed = TextEditingController();
   final _time = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreInputs();
+  }
+
+  Future<void> _restoreInputs() async {
+    try {
+      final saved = await context.read<CalculationStorage>().lastInputs();
+      if (!mounted ||
+          saved == null ||
+          _initialSpeed.text.isNotEmpty ||
+          _finalSpeed.text.isNotEmpty ||
+          _time.text.isNotEmpty) {
+        return;
+      }
+      _initialSpeed.text = saved[0];
+      _finalSpeed.text = saved[1];
+      _time.text = saved[2];
+    } catch (error) {
+      debugPrint('Could not restore saved inputs: $error');
+    }
+  }
+
+  void _openHistory() {
+    final storage = context.read<CalculationStorage>();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => BlocProvider(
+          create: (_) => HistoryCubit(storage)..load(),
+          child: const HistoryPage(),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -104,13 +149,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
   Widget build(BuildContext context) {
     return BlocBuilder<AccelerationCubit, AccelerationState>(
       builder: (context, state) => switch (state) {
-        Editing() => _buildForm(context),
-        CalculationResult() => _ResultView(input: state),
+        Editing() => _buildForm(context, state),
+        CalculationResult(:final calculation) => _ResultView(
+          input: calculation,
+        ),
       },
     );
   }
 
-  Widget _buildForm(BuildContext context) {
+  Widget _buildForm(BuildContext context, Editing state) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     const speedKeyboard = TextInputType.numberWithOptions(
@@ -119,7 +166,14 @@ class _CalculatorPageState extends State<CalculatorPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: _studentTitle),
+      appBar: AppBar(
+        title: _studentTitle,
+        leading: IconButton(
+          onPressed: state.saving ? null : _openHistory,
+          icon: const Icon(Icons.history),
+          tooltip: 'История расчётов',
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -131,7 +185,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Лабораторная работа № 4 · Вариант 9',
+                    'Лабораторная работа № 5 · Вариант 9',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colors.primary,
                     ),
@@ -233,9 +287,19 @@ class _CalculatorPageState extends State<CalculatorPage> {
                               ),
                             ),
                             const SizedBox(height: 10),
+                            if (state.saveFailed)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  'Не удалось сохранить расчёт. Попробуйте ещё раз.',
+                                  style: TextStyle(color: colors.error),
+                                ),
+                              ),
                             FilledButton(
-                              onPressed: _showResult,
-                              child: const Text('Рассчитать'),
+                              onPressed: state.saving ? null : _showResult,
+                              child: Text(
+                                state.saving ? 'Сохраняем…' : 'Рассчитать',
+                              ),
                             ),
                           ],
                         ),
@@ -255,23 +319,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
 class _ResultView extends StatelessWidget {
   const _ResultView({required this.input});
 
-  final CalculationResult input;
-
-  String _format(double value) {
-    if (value == 0) {
-      return '0';
-    }
-
-    final parts = value.toStringAsPrecision(12).split('e');
-    final significand = parts.first;
-    final trimmed = significand.contains('.')
-        ? significand
-              .replaceFirst(RegExp(r'0+$'), '')
-              .replaceFirst(RegExp(r'\.$'), '')
-        : significand;
-
-    return [trimmed.replaceFirst('.', ','), ...parts.skip(1)].join('e');
-  }
+  final Calculation input;
 
   Widget _measurement(String label, String value) {
     return Padding(
@@ -291,7 +339,7 @@ class _ResultView extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final acceleration = input.acceleration;
-    final hasResult = acceleration.isFinite;
+    final hasResult = acceleration != null;
 
     return Scaffold(
       appBar: AppBar(title: _studentTitle),
@@ -327,7 +375,7 @@ class _ResultView extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             hasResult
-                                ? '${_format(acceleration)} м/с²'
+                                ? '${formatNumber(acceleration)} м/с²'
                                 : 'Результат вне допустимого диапазона',
                             style: hasResult
                                 ? theme.textTheme.displaySmall?.copyWith(
@@ -347,13 +395,13 @@ class _ResultView extends StatelessWidget {
                   const SizedBox(height: 16),
                   _measurement(
                     'Начальная скорость',
-                    '${_format(input.initialSpeed)} м/с',
+                    '${formatNumber(input.initialSpeed)} м/с',
                   ),
                   _measurement(
                     'Конечная скорость',
-                    '${_format(input.finalSpeed)} м/с',
+                    '${formatNumber(input.finalSpeed)} м/с',
                   ),
-                  _measurement('Время', '${_format(input.time)} с'),
+                  _measurement('Время', '${formatNumber(input.time)} с'),
                   const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: () => context.read<AccelerationCubit>().edit(),
