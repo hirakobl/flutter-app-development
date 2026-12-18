@@ -1,17 +1,20 @@
-# my_app
+# Лабораторная работа № 3. Взаимодействие с пользователем и навигация
 
-A new Flutter project.
+Шагдаров Галсан Батоевич, ИСТУ-23, вариант 9.
 
-## Getting Started
+Калькулятор ускорения при равноускоренном движении. На первом экране вводятся начальная скорость, конечная скорость и время. После проверки полей и согласия на обработку данных приложение передаёт введённые значения на второй экран, где рассчитывается ускорение по формуле `a = (v − v₀) / t`.
 
-This project is a starting point for a Flutter application.
+Скорости вводятся в м/с и могут быть отрицательными. Время вводится в секундах и должно быть больше нуля. Дробную часть можно отделить точкой или запятой.
 
-A few resources to get you started if this is your first Flutter project:
+## Запуск
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Для запуска на Android включите эмулятор и выполните `flutter run`.
+
+## Пример
+
+При начальной скорости 5 м/с, конечной скорости 17 м/с и времени 3 с ускорение составляет 4 м/с².

@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+const studentName = 'Шагдаров Галсан Батоевич';
+const _studentTitle = FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Text(studentName),
+);
+
 void main() {
   runApp(const MyApp());
 }
@@ -7,115 +13,363 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final colors = ColorScheme.fromSeed(seedColor: const Color(0xFF16685E));
+
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Расчёт ускорения',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: colors,
+        scaffoldBackgroundColor: const Color(0xFFF0F6F4),
+        appBarTheme: AppBarTheme(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.onSurface,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: colors.surfaceContainerLowest,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const CalculatorPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class CalculatorPage extends StatefulWidget {
+  const CalculatorPage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<CalculatorPage> createState() => _CalculatorPageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _CalculatorPageState extends State<CalculatorPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _initialSpeed = TextEditingController();
+  final _finalSpeed = TextEditingController();
+  final _time = TextEditingController();
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  @override
+  void dispose() {
+    _initialSpeed.dispose();
+    _finalSpeed.dispose();
+    _time.dispose();
+    super.dispose();
+  }
+
+  double? _parseNumber(String? text) {
+    final value = double.tryParse((text ?? '').trim().replaceAll(',', '.'));
+    return value != null && value.isFinite ? value : null;
+  }
+
+  String? _validateNumber(String? text) {
+    if (text == null || text.trim().isEmpty) {
+      return 'Заполните поле';
+    }
+    return _parseNumber(text) == null ? 'Введите число' : null;
+  }
+
+  String? _validateTime(String? text) {
+    final numberError = _validateNumber(text);
+    if (numberError != null) {
+      return numberError;
+    }
+
+    return _parseNumber(text)! <= 0 ? 'Время должно быть больше нуля' : null;
+  }
+
+  void _showResult() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final input = _MotionInput(
+      initialSpeed: _parseNumber(_initialSpeed.text)!,
+      finalSpeed: _parseNumber(_finalSpeed.text)!,
+      time: _parseNumber(_time.text)!,
+    );
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (context) => _ResultPage(input: input)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    const speedKeyboard = TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      appBar: AppBar(title: _studentTitle),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Лабораторная работа № 3 · Вариант 9',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Расчёт ускорения',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Равноускоренное движение',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Card(
+                    color: colors.surface,
+                    elevation: 0,
+                    margin: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(color: colors.outlineVariant),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              controller: _initialSpeed,
+                              decoration: const InputDecoration(
+                                labelText: 'Начальная скорость, м/с',
+                              ),
+                              keyboardType: speedKeyboard,
+                              textInputAction: TextInputAction.next,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              validator: _validateNumber,
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _finalSpeed,
+                              decoration: const InputDecoration(
+                                labelText: 'Конечная скорость, м/с',
+                              ),
+                              keyboardType: speedKeyboard,
+                              textInputAction: TextInputAction.next,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              validator: _validateNumber,
+                            ),
+                            const SizedBox(height: 14),
+                            TextFormField(
+                              controller: _time,
+                              decoration: const InputDecoration(
+                                labelText: 'Время, с',
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textInputAction: TextInputAction.done,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              validator: _validateTime,
+                            ),
+                            const SizedBox(height: 8),
+                            FormField<bool>(
+                              initialValue: false,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              validator: (value) =>
+                                  value == true ? null : 'Подтвердите согласие',
+                              builder: (field) => CheckboxListTile(
+                                value: field.value,
+                                onChanged: field.didChange,
+                                isError: field.hasError,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text(
+                                  'Согласен на обработку данных',
+                                ),
+                                subtitle: field.hasError
+                                    ? Text(
+                                        field.errorText!,
+                                        style: TextStyle(color: colors.error),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            FilledButton(
+                              onPressed: _showResult,
+                              child: const Text('Рассчитать'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+class _MotionInput {
+  const _MotionInput({
+    required this.initialSpeed,
+    required this.finalSpeed,
+    required this.time,
+  });
+
+  final double initialSpeed;
+  final double finalSpeed;
+  final double time;
+
+  double get acceleration {
+    final speedChange = finalSpeed - initialSpeed;
+    if (speedChange.isFinite) {
+      return speedChange / time;
+    }
+
+    // Scale the speeds first if their difference exceeds the double range.
+    return finalSpeed / time - initialSpeed / time;
+  }
+}
+
+class _ResultPage extends StatelessWidget {
+  const _ResultPage({required this.input});
+
+  final _MotionInput input;
+
+  String _format(double value) {
+    if (value == 0) {
+      return '0';
+    }
+
+    final parts = value.toStringAsPrecision(12).split('e');
+    final significand = parts.first;
+    final trimmed = significand.contains('.')
+        ? significand
+              .replaceFirst(RegExp(r'0+$'), '')
+              .replaceFirst(RegExp(r'\.$'), '')
+        : significand;
+
+    return [trimmed.replaceFirst('.', ','), ...parts.skip(1)].join('e');
+  }
+
+  Widget _measurement(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          const SizedBox(width: 12),
+          Expanded(child: Text(value, textAlign: TextAlign.end)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final acceleration = input.acceleration;
+    final hasResult = acceleration.isFinite;
+
+    return Scaffold(
+      appBar: AppBar(title: _studentTitle),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Результат расчёта',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: hasResult
+                          ? colors.primaryContainer
+                          : colors.errorContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Ускорение', style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 6),
+                          Text(
+                            hasResult
+                                ? '${_format(acceleration)} м/с²'
+                                : 'Результат вне допустимого диапазона',
+                            style: hasResult
+                                ? theme.textTheme.displaySmall?.copyWith(
+                                    color: colors.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  )
+                                : theme.textTheme.titleLarge?.copyWith(
+                                    color: colors.onErrorContainer,
+                                  ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text('a = (v − v₀) / t'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _measurement(
+                    'Начальная скорость',
+                    '${_format(input.initialSpeed)} м/с',
+                  ),
+                  _measurement(
+                    'Конечная скорость',
+                    '${_format(input.finalSpeed)} м/с',
+                  ),
+                  _measurement('Время', '${_format(input.time)} с'),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Вернуться к форме'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

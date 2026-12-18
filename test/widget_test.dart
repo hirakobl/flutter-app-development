@@ -1,30 +1,95 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:my_app/main.dart';
 
+Future<void> _fillInput(
+  WidgetTester tester, {
+  required String initialSpeed,
+  required String finalSpeed,
+  required String time,
+}) async {
+  final fields = find.byType(TextFormField);
+  await tester.enterText(fields.at(0), initialSpeed);
+  await tester.enterText(fields.at(1), finalSpeed);
+  await tester.enterText(fields.at(2), time);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _submit(WidgetTester tester) async {
+  final button = find.text('Рассчитать');
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Validates the fields and consent before navigation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    expect(find.text(studentName), findsOneWidget);
+
+    await _submit(tester);
+    expect(find.text('Заполните поле'), findsNWidgets(3));
+    expect(find.text('Подтвердите согласие'), findsOneWidget);
+    expect(find.text('Результат расчёта'), findsNothing);
+
+    await _fillInput(tester, initialSpeed: '5', finalSpeed: '17', time: '3');
+    await _submit(tester);
+    expect(find.text('Подтвердите согласие'), findsOneWidget);
+    expect(find.text('Результат расчёта'), findsNothing);
+
+    await _fillInput(tester, initialSpeed: 'NaN', finalSpeed: '17', time: '0');
+    final consent = find.byType(CheckboxListTile);
+    await tester.ensureVisible(consent);
+    await tester.tap(consent);
+    await _submit(tester);
+
+    expect(find.text('Введите число'), findsOneWidget);
+    expect(find.text('Время должно быть больше нуля'), findsOneWidget);
+    expect(find.text('Результат расчёта'), findsNothing);
+  });
+
+  testWidgets('Shows the result and returns to the filled form', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await _fillInput(tester, initialSpeed: '5', finalSpeed: '17', time: '3');
+    final consent = find.byType(CheckboxListTile);
+    await tester.ensureVisible(consent);
+    await tester.tap(consent);
+    await _submit(tester);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Результат расчёта'), findsOneWidget);
+    expect(find.text('4 м/с²'), findsOneWidget);
+    expect(find.text('5 м/с'), findsOneWidget);
+    expect(find.text('17 м/с'), findsOneWidget);
+    expect(find.text('3 с'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Вернуться к форме'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Расчёт ускорения'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('17'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(tester.widget<CheckboxListTile>(consent).value, isTrue);
+  });
+
+  testWidgets('Accepts signed speeds and a decimal comma', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await _fillInput(
+      tester,
+      initialSpeed: '2,5',
+      finalSpeed: '-1,5',
+      time: '2,5',
+    );
+    await tester.tap(find.byType(CheckboxListTile));
+    await _submit(tester);
+
+    expect(find.text('-1,6 м/с²'), findsOneWidget);
   });
 }
