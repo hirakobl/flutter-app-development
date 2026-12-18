@@ -1,4 +1,7 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'acceleration_cubit.dart';
 
 const studentName = 'Шагдаров Галсан Батоевич';
 const _studentTitle = FittedBox(
@@ -33,7 +36,10 @@ class MyApp extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
-      home: const CalculatorPage(),
+      home: BlocProvider(
+        create: (_) => AccelerationCubit(),
+        child: const CalculatorPage(),
+      ),
     );
   }
 }
@@ -46,6 +52,7 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
+  bool _consent = false;
   final _formKey = GlobalKey<FormState>();
   final _initialSpeed = TextEditingController();
   final _finalSpeed = TextEditingController();
@@ -85,19 +92,25 @@ class _CalculatorPageState extends State<CalculatorPage> {
       return;
     }
 
-    final input = _MotionInput(
+    FocusScope.of(context).unfocus();
+    context.read<AccelerationCubit>().calculate(
       initialSpeed: _parseNumber(_initialSpeed.text)!,
       finalSpeed: _parseNumber(_finalSpeed.text)!,
       time: _parseNumber(_time.text)!,
-    );
-    FocusScope.of(context).unfocus();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (context) => _ResultPage(input: input)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocBuilder<AccelerationCubit, AccelerationState>(
+      builder: (context, state) => switch (state) {
+        Editing() => _buildForm(context),
+        CalculationResult() => _ResultView(input: state),
+      },
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     const speedKeyboard = TextInputType.numberWithOptions(
@@ -118,7 +131,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Лабораторная работа № 3 · Вариант 9',
+                    'Лабораторная работа № 4 · Вариант 9',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colors.primary,
                     ),
@@ -193,14 +206,17 @@ class _CalculatorPageState extends State<CalculatorPage> {
                             ),
                             const SizedBox(height: 8),
                             FormField<bool>(
-                              initialValue: false,
+                              initialValue: _consent,
                               autovalidateMode:
                                   AutovalidateMode.onUserInteraction,
                               validator: (value) =>
                                   value == true ? null : 'Подтвердите согласие',
                               builder: (field) => CheckboxListTile(
                                 value: field.value,
-                                onChanged: field.didChange,
+                                onChanged: (value) {
+                                  _consent = value ?? false;
+                                  field.didChange(_consent);
+                                },
                                 isError: field.hasError,
                                 controlAffinity:
                                     ListTileControlAffinity.leading,
@@ -236,32 +252,10 @@ class _CalculatorPageState extends State<CalculatorPage> {
   }
 }
 
-class _MotionInput {
-  const _MotionInput({
-    required this.initialSpeed,
-    required this.finalSpeed,
-    required this.time,
-  });
+class _ResultView extends StatelessWidget {
+  const _ResultView({required this.input});
 
-  final double initialSpeed;
-  final double finalSpeed;
-  final double time;
-
-  double get acceleration {
-    final speedChange = finalSpeed - initialSpeed;
-    if (speedChange.isFinite) {
-      return speedChange / time;
-    }
-
-    // Scale the speeds first if their difference exceeds the double range.
-    return finalSpeed / time - initialSpeed / time;
-  }
-}
-
-class _ResultPage extends StatelessWidget {
-  const _ResultPage({required this.input});
-
-  final _MotionInput input;
+  final CalculationResult input;
 
   String _format(double value) {
     if (value == 0) {
@@ -362,7 +356,7 @@ class _ResultPage extends StatelessWidget {
                   _measurement('Время', '${_format(input.time)} с'),
                   const SizedBox(height: 16),
                   OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => context.read<AccelerationCubit>().edit(),
                     child: const Text('Вернуться к форме'),
                   ),
                 ],

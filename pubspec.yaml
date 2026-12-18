@@ -1,5 +1,5 @@
 name: my_app
-description: "Лабораторная работа № 3. Взаимодействие с пользователем и навигация, вариант 9."
+description: "Лабораторная работа № 4. Управление состояниями, вариант 9."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,6 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.4
   material_ui: ^1.1.0
 
 dev_dependencies:

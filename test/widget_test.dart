@@ -23,7 +23,7 @@ Future<void> _submit(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('Validates the fields and consent before navigation', (
+  testWidgets('Validates the fields and consent before calculating', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -64,6 +64,8 @@ void main() {
     await _submit(tester);
 
     expect(find.text('Результат расчёта'), findsOneWidget);
+    final resultContext = tester.element(find.text('Результат расчёта'));
+    expect(Navigator.of(resultContext).canPop(), isFalse);
     expect(find.text('4 м/с²'), findsOneWidget);
     expect(find.text('5 м/с'), findsOneWidget);
     expect(find.text('17 м/с'), findsOneWidget);
