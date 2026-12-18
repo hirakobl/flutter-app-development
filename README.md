@@ -1,17 +1,18 @@
-# my_app
+# Лабораторная работа № 2. Компоновка виджетов
 
-A new Flutter project.
+Группа ИСТУ-23, вариант 9.
 
-## Getting Started
+В теле экрана один `Wrap` размещает шесть контейнеров размером 100 × 100 логических пикселей. У каждого контейнера свой цвет, отступ 6 пикселей с каждой стороны и иконка. При уменьшении доступной ширины `Wrap` переносит контейнеры на следующую строку. В верхней панели `AppBar` указано ФИО.
 
-This project is a starting point for a Flutter application.
+## Запуск
 
-A few resources to get you started if this is your first Flutter project:
+В корне проекта выполните `flutter pub get`. Для запуска на Android включите эмулятор, затем выполните `flutter run`. Для запуска в Chrome выполните `flutter run -d chrome`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Проверка
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter analyze
+flutter test
+```
+
+В [`lib/main.dart`](lib/main.dart) находятся верхняя панель, `Wrap` и контейнеры с иконками. Тест проверяет число элементов, их отступы, разные цвета и перенос на узком экране.
