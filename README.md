@@ -1,17 +1,25 @@
-# my_app
+# Лабораторная работа № 6. Взаимодействие с сетью
 
-A new Flutter project.
+Шагдаров Галсан Батоевич, ИСТУ-23, вариант 9.
 
-## Getting Started
+Приложение получает десять фотографий по HTTP GET из The Cat API. Галерея показывает размеры файлов в пикселях. У каждой фотографии можно открыть исходное изображение, его ID, размеры и ссылку. При ошибке загрузки запрос можно повторить.
 
-This project is a starting point for a Flutter application.
+## Запуск на компьютере
 
-A few resources to get you started if this is your first Flutter project:
+Из корня проекта выполните команды:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+flutter pub get
+flutter run -d chrome
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Запуск на iPhone
+
+Подключите iPhone и компьютер к одной домашней сети. В PowerShell из корня проекта соберите веб-версию и запустите сервер. В последней команде подставьте IPv4-адрес компьютера из `ipconfig`.
+
+```powershell
+flutter build web --no-web-resources-cdn
+py -m http.server 8086 --bind 192.168.0.10 --directory build/web
+```
+
+В Safari откройте `http://192.168.0.10:8086` с тем же IP-адресом. Для загрузки фотографий требуется доступ к интернету.
