@@ -6,3 +6,36 @@
 
 На Android и iOS база сохраняется через `sqflite`. В Safari и Chrome SQLite работает через WebAssembly, а файл базы хранится в IndexedDB. История в браузере привязана к адресу и порту страницы.
 
+## Подготовка на Windows
+
+Откройте PowerShell в корне проекта. Для сборки нужен Flutter SDK, для запуска локального сервера — Python 3. Выполните команды после клонирования или изменения кода. Если сборка уже есть в `build/web`, переходите к запуску.
+
+```powershell
+$env:FLUTTER_WINDOWS = 'false'
+flutter pub get
+$flutterBin = Split-Path (Get-Command flutter).Source
+& (Join-Path $flutterBin 'dart.bat') run sqflite_common_ffi_web:setup
+flutter build web --no-web-resources-cdn
+```
+
+## Запуск на компьютере
+
+Из корня проекта запустите сервер и оставьте PowerShell открытым.
+
+```powershell
+py -m http.server 8080 --bind 127.0.0.1 --directory build/web
+```
+
+Откройте [http://127.0.0.1:8080](http://127.0.0.1:8080) в Chrome.
+
+## Запуск на iPhone
+
+1. Подключите iPhone и компьютер к одной домашней сети. На компьютере выполните `ipconfig` и найдите IPv4-адрес адаптера, подключённого к этой сети.
+2. Из корня проекта запустите сервер, подставив найденный адрес вместо `192.168.0.10`.
+
+   ```powershell
+   py -m http.server 8085 --bind 192.168.0.10 --directory build/web
+   ```
+
+3. Введите в адресной строке Safari `http://192.168.0.10:8085` с тем же IP-адресом. Оставьте компьютер включённым и окно PowerShell открытым.
+
