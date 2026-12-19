@@ -1,26 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'calculation_storage.dart';
+import '../../models/calculation.dart';
+import '../../storage/calculation_storage.dart';
+import 'main_screen_state.dart';
 
-sealed class AccelerationState {
-  const AccelerationState();
-}
-
-final class Editing extends AccelerationState {
-  const Editing({this.saving = false, this.saveFailed = false});
-
-  final bool saving;
-  final bool saveFailed;
-}
-
-final class CalculationResult extends AccelerationState {
-  const CalculationResult(this.calculation);
-
-  final Calculation calculation;
-}
-
-class AccelerationCubit extends Cubit<AccelerationState> {
-  AccelerationCubit(this._storage) : super(const Editing());
+class MainScreenCubit extends Cubit<MainScreenState> {
+  MainScreenCubit(this._storage) : super(const Editing());
 
   final CalculationStorage _storage;
 
@@ -48,7 +33,7 @@ class AccelerationCubit extends Cubit<AccelerationState> {
     );
 
     try {
-      await _storage.save(calculation);
+      await _saveCalculation(calculation);
     } catch (error, stackTrace) {
       if (!isClosed) {
         addError(error, stackTrace);
@@ -57,12 +42,16 @@ class AccelerationCubit extends Cubit<AccelerationState> {
       return;
     }
 
+    if (!isClosed) emit(CalculationResult(calculation));
+  }
+
+  Future<void> _saveCalculation(Calculation calculation) async {
+    await _storage.save(calculation);
     try {
       await _storage.rememberInputs(calculation);
     } catch (error, stackTrace) {
       if (!isClosed) addError(error, stackTrace);
     }
-    if (!isClosed) emit(CalculationResult(calculation));
   }
 
   void edit() => emit(const Editing());

@@ -1,55 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'calculation_storage.dart';
+import 'cubit/history_screen_cubit.dart';
+import 'cubit/history_screen_state.dart';
 import 'number_format.dart';
 
-sealed class HistoryState {
-  const HistoryState();
-}
-
-final class HistoryLoading extends HistoryState {
-  const HistoryLoading();
-}
-
-final class HistoryLoaded extends HistoryState {
-  const HistoryLoaded(this.calculations);
-
-  final List<Calculation> calculations;
-}
-
-final class HistoryError extends HistoryState {
-  const HistoryError();
-}
-
-class HistoryCubit extends Cubit<HistoryState> {
-  HistoryCubit(this._storage) : super(const HistoryLoading());
-
-  final CalculationStorage _storage;
-
-  Future<void> load() async {
-    emit(const HistoryLoading());
-    try {
-      final calculations = await _storage.history();
-      if (!isClosed) emit(HistoryLoaded(calculations));
-    } catch (error, stackTrace) {
-      if (!isClosed) {
-        addError(error, stackTrace);
-        emit(const HistoryError());
-      }
-    }
-  }
-}
-
-class HistoryPage extends StatelessWidget {
-  const HistoryPage({super.key});
+class HistoryScreen extends StatelessWidget {
+  const HistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('История расчётов')),
       body: SafeArea(
-        child: BlocBuilder<HistoryCubit, HistoryState>(
+        child: BlocBuilder<HistoryScreenCubit, HistoryScreenState>(
           builder: (context, state) => switch (state) {
             HistoryLoading() => const Center(
               child: CircularProgressIndicator(),
@@ -60,7 +24,7 @@ class HistoryPage extends StatelessWidget {
                 children: [
                   const Text('Не удалось загрузить историю'),
                   TextButton(
-                    onPressed: context.read<HistoryCubit>().load,
+                    onPressed: context.read<HistoryScreenCubit>().load,
                     child: const Text('Повторить'),
                   ),
                 ],

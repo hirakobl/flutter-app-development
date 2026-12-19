@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:my_app/main.dart';
-import 'package:my_app/calculation_storage.dart';
+import 'package:my_app/models/calculation.dart';
+import 'package:my_app/storage/calculation_storage.dart';
 
 class _MemoryStorage implements CalculationStorage {
   final _entries = <Calculation>[];
@@ -44,7 +45,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(MyApp(storage: _MemoryStorage()));
-    expect(find.text(studentName), findsOneWidget);
+    expect(find.text('Шагдаров Галсан Батоевич'), findsOneWidget);
 
     await _submit(tester);
     expect(find.text('Заполните поле'), findsNWidgets(3));
