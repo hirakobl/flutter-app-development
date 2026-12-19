@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 enum City {
+  chita('Чита', 52.04, 113.49),
   ulanUde('Улан-Удэ', 51.83, 107.58),
   irkutsk('Иркутск', 52.29, 104.30),
   moscow('Москва', 55.75, 37.62),

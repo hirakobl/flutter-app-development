@@ -81,7 +81,7 @@ class WeatherPage extends StatefulWidget {
 class _WeatherPageState extends State<WeatherPage> {
   late City city =
       context.read<WeatherCubit>().state.reports.firstOrNull?.city ??
-      City.ulanUde;
+      City.values.first;
   bool busy = false;
   String? error;
 
