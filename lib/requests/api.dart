@@ -13,8 +13,11 @@ class CatApi {
   });
 
   Future<List<Object?>> fetchPhotos() async {
+    final endpoint = const bool.fromEnvironment('CAT_API_RELAY')
+        ? Uri.base.resolve('/api/photos')
+        : _endpoint;
     final response = await _client
-        .get(_endpoint)
+        .get(endpoint)
         .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
       throw http.ClientException('The Cat API returned ${response.statusCode}');

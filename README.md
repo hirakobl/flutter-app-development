@@ -26,8 +26,8 @@ flutter run -d chrome
 Подключите iPhone и компьютер к одной домашней сети. В PowerShell из корня проекта соберите веб-версию и запустите сервер. В последней команде подставьте IPv4-адрес компьютера из `ipconfig`.
 
 ```powershell
-flutter build web --no-web-resources-cdn
-py -m http.server 8086 --bind 192.168.0.10 --directory build/web
+flutter build web --no-web-resources-cdn --dart-define=CAT_API_RELAY=true
+py tool/serve_web.py --bind 192.168.0.10 --port 8086
 ```
 
-В Safari откройте `http://192.168.0.10:8086` с тем же IP-адресом. Для загрузки фотографий требуется доступ к интернету.
+В Safari откройте `http://192.168.0.10:8086` с тем же IP-адресом. Сервер на компьютере получает список и фотографии из The Cat API, поэтому компьютеру нужен интернет.

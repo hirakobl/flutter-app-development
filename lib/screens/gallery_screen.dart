@@ -224,7 +224,7 @@ class _NetworkPhoto extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: IgnorePointer(
         child: Image.network(
-          photo.url.toString(),
+          photo.imageUrl.toString(),
           fit: fit,
           semanticLabel: 'Фотография кошки',
           webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
