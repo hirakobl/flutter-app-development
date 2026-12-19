@@ -1,17 +1,34 @@
-# my_app
+# Лабораторная работа № 7. Погода и вероятность осадков
 
-A new Flutter project.
+Шагдаров Галсан Батоевич, ИСТУ-23, вариант 9.
 
-## Getting Started
+Выберите город и нажмите «Запросить погоду». Приложение получает температуру, относительную влажность и почасовую вероятность осадков. Время на карточке местное для выбранного города. Экран «Оценка осадков» позволяет оценить процент из прогноза или ввести своё значение. Учебная шкала: 0–29% — низкая вероятность, 30–69% — средняя, 70–100% — высокая. Истории запросов и оценок сохраняются через SharedPreferences.
 
-This project is a starting point for a Flutter application.
+Кнопка «Открыть радар осадков» открывает слой радара Windy для выбранных координат. Значок пользователя открывает сведения о разработчике и контакт на GitHub.
 
-A few resources to get you started if this is your first Flutter project:
+В методичке для варианта 9 указан Dark Sky. Apple прекратила поддержку этого API 31 марта 2023 года, поэтому для практической реализации выбран Open-Meteo. Используется поле `precipitation_probability`, которое относится ко всем видам осадков. [Сообщение Apple](https://support.apple.com/en-asia/102594) · [Документация Open-Meteo](https://open-meteo.com/en/docs)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Запуск на компьютере
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+В PowerShell из корня проекта:
+
+```powershell
+$env:FLUTTER_WINDOWS = 'false'
+$env:FLUTTER_LINUX = 'false'
+flutter pub get
+flutter run -d chrome --web-port 8187
+```
+
+## Запуск в Safari на iPhone
+
+Подключите iPhone и компьютер к одной домашней сети. Выполните в PowerShell из корня проекта:
+
+```powershell
+$env:FLUTTER_WINDOWS = 'false'
+$env:FLUTTER_LINUX = 'false'
+flutter build web --no-web-resources-cdn
+ipconfig
+py -m http.server 8087 --bind 192.168.0.10 --directory build/web
+```
+
+Подставьте IPv4-адрес компьютера из домашней сети вместо `192.168.0.10`. Откройте в Safari `http://192.168.0.10:8087` с тем же адресом и оставьте сервер запущенным. Для прогноза и радара требуется интернет. Чтобы снова увидеть историю, используйте тот же браузер, адрес и порт.
