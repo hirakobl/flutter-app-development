@@ -51,13 +51,15 @@ void main() {
   });
 }
 
+class _TestJournalStore extends Fake implements JournalStore {}
+
 class _TestPage extends StatelessWidget {
   const _TestPage();
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => WeatherCubit(
       WeatherApi(),
-      JournalStore(),
+      _TestJournalStore(),
       const WeatherJournal([], []),
     ),
     child: const RainPage(),
