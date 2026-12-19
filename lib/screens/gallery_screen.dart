@@ -1,11 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'cat_api.dart';
-import 'gallery_cubit.dart';
+import '../models/cat_photo.dart';
+import 'cubit/gallery_cubit.dart';
+import 'cubit/gallery_state.dart';
 
-class GalleryPage extends StatelessWidget {
-  const GalleryPage({super.key});
+class GalleryScreen extends StatelessWidget {
+  const GalleryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,24 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'cat_api.dart';
-
-sealed class GalleryState {
-  const GalleryState();
-}
-
-final class GalleryLoading extends GalleryState {
-  const GalleryLoading();
-}
-
-final class GalleryLoaded extends GalleryState {
-  const GalleryLoaded(this.photos);
-
-  final List<CatPhoto> photos;
-}
-
-final class GalleryError extends GalleryState {
-  const GalleryError();
-}
+import '../../models/cat_photo.dart';
+import '../../requests/api.dart';
+import 'gallery_state.dart';
 
 class GalleryCubit extends Cubit<GalleryState> {
   GalleryCubit(this._api) : super(const GalleryLoading());
@@ -32,7 +16,10 @@ class GalleryCubit extends Cubit<GalleryState> {
     _requestInProgress = true;
     emit(const GalleryLoading());
     try {
-      final photos = await _api.fetchPhotos();
+      final response = await _api.fetchPhotos();
+      final photos = List<CatPhoto>.unmodifiable(
+        response.map(CatPhoto.fromJson),
+      );
       if (!isClosed) emit(GalleryLoaded(photos));
     } catch (error, stackTrace) {
       if (!isClosed) {
