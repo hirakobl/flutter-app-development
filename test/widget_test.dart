@@ -27,7 +27,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
-    expect(find.text(studentName), findsOneWidget);
+    expect(find.text('Шагдаров Галсан Батоевич'), findsOneWidget);
 
     await _submit(tester);
     expect(find.text('Заполните поле'), findsNWidgets(3));

@@ -1,29 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-sealed class AccelerationState {
-  const AccelerationState();
-}
+import 'main_screen_state.dart';
 
-final class Editing extends AccelerationState {
-  const Editing();
-}
-
-final class CalculationResult extends AccelerationState {
-  const CalculationResult({
-    required this.initialSpeed,
-    required this.finalSpeed,
-    required this.time,
-    required this.acceleration,
-  });
-
-  final double initialSpeed;
-  final double finalSpeed;
-  final double time;
-  final double acceleration;
-}
-
-class AccelerationCubit extends Cubit<AccelerationState> {
-  AccelerationCubit() : super(const Editing());
+class MainScreenCubit extends Cubit<MainScreenState> {
+  MainScreenCubit() : super(const Editing());
 
   void calculate({
     required double initialSpeed,
